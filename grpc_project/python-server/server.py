@@ -36,35 +36,57 @@ class UserServiceServicer(user_service_pb2_grpc.UserServiceServicer):
         user_id = request.user_id
         print(f"Python Server: GetUser called with user_id: {user_id}")
         
-        # TODO: Student Task - Implement this method
-        # Hint: Look up the user in mock_users dictionary
-        # Return appropriate response with user data, success flag, and message
+        if user_id in mock_users:
+            user = mock_users[user_id]
+            return user_service_pb2.GetUserResponse(
+                user = user_service_pb2.User(
+                    id=user["id"],
+                    name=user["name"],
+                    email=user["email"],                
+                    age=user["age"],
+                    created_at=user["created_at"]
+                ),
+                success = True,
+                message = "User found"
+            )
+        else:
+            context.set_code(grpc.StatusCode.NOT_FOUND)
+            context.set_details("User not found!")
+            return user_service_pb2.GetUserResponse(    
+                user=user_service_pb2.User(),
+                success=False,
+                message="User not Found!"
+            )
         
-        # Placeholder implementation - Students should replace this
-        response = user_service_pb2.GetUserResponse()
-        print(response)
-        response.user.CopyFrom(user_service_pb2.User())  # Empty user
-        response.success = False
-        response.message = "Method not implemented yet."
-        
-        return response
-    
     def ListUsers(self, request, context):
         """List all users with pagination."""
         page = request.page if request.page > 0 else 1
         page_size = request.page_size if request.page_size > 0 else 10
         print(f"Python Server: ListUsers called with page: {page}, page_size: {page_size}")
+
+        all_users = [
+            user_service_pb2.User(
+                id=user["id"],
+                name=user["name"],
+                email=user["email"],
+                age=user["age"],
+                created_at=user["created_at"]
+            )
+            for user in mock_users.values()
+        ]
+
+        total_count = len(all_users)
         
-        # TODO: Student Task - Implement this method
-        # Hint: Convert mock_users dictionary to list and handle pagination
-        # Return appropriate response with users list, total count, success flag, and message
-        
-        # Placeholder implementation - Students should replace this
-        response = user_service_pb2.ListUsersResponse()
-        response.total_count = 0
-        response.success = False
-        response.message = "Method not implemented yet."
-        
+        start_index = (page-1)*page_size
+        end_index = start_index + page_size
+        paged_users = all_users[start_index:end_index]
+       
+        response = user_service_pb2.ListUsersResponse(
+            users = paged_users,
+            total_count=total_count,
+            success=True,
+            message=f"Returning {len(paged_users)} user(s) of {total_count} total."   
+        )
         return response
     
     def CreateUser(self, request, context):
