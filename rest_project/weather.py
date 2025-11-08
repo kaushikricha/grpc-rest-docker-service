@@ -68,28 +68,8 @@ class WeatherForecast:
         Hint: Use try/except for error handling
         """
         # YOUR CODE HERE
-        
-        try: 
-            url = f"https://api.weather.gov/points/{self.lat},{self.lng}"
 
-            response = requests.get(url, headers=self.headers)
-
-            if response.status_code != 200:
-                print(f"Failed to get grid info, status code: {response.status_code}")
-                return False
-
-            data = response.json()
-
-            self.office = data['properties']['cwa']
-            self.grid_x = data['properties']['gridX']
-            self.grid_y = data['properties']['gridY']
-
-            return True
-        
-        except Exception as e:
-            print(f"Error getting grid info: {e}")
-            return False
-        
+       
     
     def get_weather_forecast(self) -> Dict:
         """
