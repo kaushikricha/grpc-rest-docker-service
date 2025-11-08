@@ -1,23 +1,18 @@
 # !/usr/bin/env python3
 """
-Weather Forecast CLI Application - Student Assignment
+Weather Forecast CLI Application 
 ====================================================
+Author -Richa Sharma Kaushik
 
-This script provides a shell for a weather forecast application using the National Weather Service API.
-Students must implement two key methods to make the application functional.
+This script fetches weather forecast data for a given latitude and longitude using 
+National Weather Service API.
 
 Usage:
     python weather_forecast.py --lat 40.7128 --lng -74.0060
 
-Requirements:
-- Implement get_grid_info() method to get office and grid coordinates
-- Implement get_weather_forecast() method to get forecast data
-- Use the National Weather Service API (https://api.weather.gov)
-
 API Documentation: https://www.weather.gov/documentation/services-web-api
 Base URL: https://api.weather.gov
 
-Total Points: 25 points
 """
 
 import argparse
@@ -50,24 +45,8 @@ class WeatherForecast:
     
     def get_grid_info(self) -> bool:
         """
-        Get the NWS office and grid coordinates from latitude/longitude.
-        
-        Returns:
-            bool: True if successful, False if failed
-            
-        TODO: Implement this method
-        Steps:
-        1. Create URL
-        2. Make GET request with self.headers
-        3. Parse JSON response
-        4. Set self.office
-        5. Set self.grid_x 
-        6. Set self.grid_y 
-        7. Return True if successful, False if error
-        
-        Hint: Use try/except for error handling
+        Fetch the office and grid coordinates from NWS API and store them in the object.
         """
-        # YOUR CODE HERE
 
         try: 
             url = f"https://api.weather.gov/points/{self.lat},{self.lng}"
@@ -75,7 +54,7 @@ class WeatherForecast:
             response = requests.get(url, headers=self.headers)
 
             if response.status_code != 200:
-                print(f"Failed to get grid info, status code: {response.status_code}")
+                print(f"Failed to get grid info. status code: {response.status_code}")
                 return False
 
             data = response.json()
@@ -84,33 +63,26 @@ class WeatherForecast:
             self.grid_x = data['properties']['gridX']
             self.grid_y = data['properties']['gridY']
 
+            if not self.office or self.grid_x is None or self.grid_y is None:
+                print(f"Grid info is missing in API response.")
+                return False
+            
             return True
         
+        except requests.exceptions.RequestException as e:
+            print(f"HTTP error getting grid info: {e}")
+            return False
+        
         except Exception as e:
-            print(f"Error getting grid info: {e}")
+            print(f"Unexpected error getting grid info: {e}")
             return False
         
     
     def get_weather_forecast(self) -> Dict:
         """
-        Get weather forecast data using office and grid coordinates.
-        
-        Returns:
-            Dict: Forecast data if successful, empty dict if failed
-             
-        TODO: Implement this method
-        Steps:
-        1. Check if self.office, self.grid_x, self.grid_y are set
-        2. Create URL
-        3. Make GET request with self.headers
-        4. Parse JSON response
-        5. Return response (the full JSON response)
-        6. Return empty dict {} if error
-        
-        Hint: Use try/except for error handling
+        Use stored office and grid coordinates to fetch the weather forecast.
         """
-        # YOUR CODE HERE
-            
+        
         try:
             if not self.office or self.grid_x is None or self.grid_y is None:
                 print(f"Grid info is not available. Cannot get forecast.")
@@ -123,9 +95,13 @@ class WeatherForecast:
             data = response.json()
 
             return data
+
+        except requests.exceptions.RequestException as e:
+            print(f"HTTP error getting grid forecast: {e}")
+            return {}
         
         except Exception as e:
-            print(f"Error getting forecast. {e}")
+            print(f"Unexpected error getting forecast. {e}")
             return {}
         
             
@@ -202,29 +178,25 @@ def parse_arguments():
 
 def validate_coordinates(lat: float, lng: float) -> bool:
     """
-    Validate latitude and longitude coordinates.
-    
-    TODO: Implement this function
-    - Check if lat is between -90 and 90
-    - Check if lng is between -180 and 180
-    - Print error message if invalid
-    - Return True if valid, False if invalid
+    Check if the coordinates are valid.
+    Returns True if both latitude and longitude are valid and false otherwise.
     """
-    # YOUR CODE HERE
-    
 
+    if not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)):
+        print(f"Coordinates must be numeric. Received: lat={lat}, lng={lng}")
+        return False
+    
     if lat < -90 or lat > 90:
-        print(f"Latitude must be between -90 and 90.")
+        print(f"Invalid latitude {lat}. Latitude must be between -90 and 90.")
         return False
     
     if lng < -180 or lng > 180:
-        print (f"Longitude must between -180 and 180.")
+        print(f"Invalid longitude {lng}. Longitude must between -180 and 180.")
         return False
     
     return True
 
     
-
 def main():
     """Main function to run the weather forecast application."""
     # Parse command line arguments
