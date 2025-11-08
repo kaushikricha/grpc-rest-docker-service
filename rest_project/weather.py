@@ -233,13 +233,13 @@ if __name__ == "__main__":
 Test your implementation with these example coordinates:
 
 1. New York City:
-   python weather_forecast.py --lat 40.7128 --lng -74.0060
+   python weather.py --lat 40.7128 --lng -74.0060
 
 2. Miami:
-   python weather_forecast.py --lat 25.7617 --lng -80.1918
+   python weather.py --lat 25.7617 --lng -80.1918
 
 3. Chicago:
-   python weather_forecast.py --lat 41.8781 --lng -87.6298
+   python weather.py --lat 41.8781 --lng -87.6298
 
 Expected Output:
 ===============
