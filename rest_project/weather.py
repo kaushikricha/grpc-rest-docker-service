@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# !/usr/bin/env python3
 """
 Weather Forecast CLI Application - Student Assignment
 ====================================================
@@ -68,7 +68,28 @@ class WeatherForecast:
         Hint: Use try/except for error handling
         """
         # YOUR CODE HERE
-        pass
+        
+        try: 
+            url = f"https://api.weather.gov/points/{self.lat},{self.lng}"
+
+            response = requests.get(url, headers=self.headers)
+
+            if response.status_code != 200:
+                print(f"Failed to get grid info, status code: {response.status_code}")
+                return False
+
+            data = response.json()
+
+            self.office = data['properties']['cwa']
+            self.grid_x = data['properties']['gridX']
+            self.grid_y = data['properties']['gridY']
+
+            return True
+        
+        except Exception as e:
+            print(f"Error getting grid info: {e}")
+            return False
+        
     
     def get_weather_forecast(self) -> Dict:
         """
@@ -173,8 +194,19 @@ def validate_coordinates(lat: float, lng: float) -> bool:
     - Return True if valid, False if invalid
     """
     # YOUR CODE HERE
-    pass
+    
 
+    if lat < -90 or lat > 90:
+        print(f"Latitude must be between -90 and 90.")
+        return False
+    
+    if lng < -180 or lng > 180:
+        print (f"Longitude must between -180 and 180.")
+        return False
+    
+    return True
+
+    
 
 def main():
     """Main function to run the weather forecast application."""
@@ -203,7 +235,7 @@ def main():
 
 if __name__ == "__main__":
     main()
-
+    
 
 # ============================================================================
 # TESTING EXAMPLES
