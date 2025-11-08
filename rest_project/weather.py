@@ -90,8 +90,6 @@ class WeatherForecast:
             print(f"Error getting grid info: {e}")
             return False
         
-
-       
     
     def get_weather_forecast(self) -> Dict:
         """
@@ -112,8 +110,25 @@ class WeatherForecast:
         Hint: Use try/except for error handling
         """
         # YOUR CODE HERE
-        pass
-    
+            
+        try:
+            if not self.office or self.grid_x is None or self.grid_y is None:
+                print(f"Grid info is not available. Cannot get forecast.")
+                return {}
+
+            url = f"https://api.weather.gov/gridpoints/{self.office}/{self.grid_x},{self.grid_y}/forecast"
+
+            response = requests.get(url, headers=self.headers)
+
+            data = response.json()
+
+            return data
+        
+        except Exception as e:
+            print(f"Error getting forecast. {e}")
+            return {}
+        
+            
     def display_forecast(self, forecast_data: Dict) -> None:
         """Display the weather forecast in a simple format."""
         if not forecast_data:
